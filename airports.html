@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Airports - FlightTracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+      #page-transition { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(180deg,#ffffff,#f3f8ff); opacity: 1; transition: opacity 420ms cubic-bezier(.2,.9,.3,1); overflow: hidden; pointer-events: none; }
+      #page-transition.pt-hidden { opacity: 0; pointer-events: none; }
+
+      #page-transition .plane { position: absolute; top: 50%; left: 0; transform: translateY(-50%) translateX(calc(-100vw - 100%)) rotate(-2deg); width: clamp(224px, 32vw, 768px); height: auto; opacity: 1; will-change: transform; filter: drop-shadow(0 8px 18px rgba(11,28,57,0.12)); }
+
+      #page-transition[data-direction="reverse"] .plane { left: auto; right: 0; transform: translateY(-50%) translateX(calc(100vw + 100%)) rotate(2deg) scaleX(-1); }
+
+      #page-transition.pt-animate { pointer-events: auto; }
+
+      @keyframes pt-fly-forward { from { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(-2deg); } to { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(-2deg); } }
+      @keyframes pt-fly-back { from { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(2deg) scaleX(-1); } to { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(2deg) scaleX(-1); } }
+
+      #page-transition.pt-animate .plane { animation: pt-fly-forward 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+      #page-transition[data-direction="reverse"].pt-animate .plane { animation: pt-fly-back 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+
+      #page-transition.pt-entry.pt-animate .plane { animation-duration: 700ms !important; animation-timing-function: cubic-bezier(.2,.9,.3,1) !important; }
+
+      @media (prefers-reduced-motion: reduce) { 
+        #page-transition { transition: none; }
+        #page-transition.pt-animate .plane { animation: none; transform: translateY(-50%) translateX(calc(0)) rotate(0deg); }
+      }
+    </style>
+</head>
+<body>
+    <div id="page-transition"><img class="plane" src="https://pngimg.com/d/plane_PNG5232.png" alt="" aria-hidden="true"></div>
+    <header class="navbar">
+        <div class="logo">✈️ <span>FlightTracker</span></div>
+        <nav class="nav-links">
+            <a class="nav-btn" href="index.html">Home</a>
+            <a class="nav-btn" href="tracking.html">Track Flight</a>
+            <a class="nav-btn" href="history.html">History</a>
+            <a class="nav-btn active" aria-current="page">Airports</a>
+            <a class="nav-btn" href="contact.html">Contact Us</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="tracking-hero">
+            <div class="hero-content">
+                <h1>Airports in Spain</h1>
+                <p>Information of certain airports in spain</p>
+            </div>
+        </section>
+
+        <section class="content">
+            <div class="card-grid">
+                <div class="result-card airport-card">
+                    <div style="display:flex; gap:16px; align-items:stretch;">
+                        <div class="airport-image airport-image--fade-left" aria-hidden="false">
+                            <img src="https://www.i-sec.com/app/uploads/2024/05/Screenshot_2024-05-07_at_134137.png" alt="Adolfo Suárez Madrid–Barajas airport - Madrid Barajas">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="result-header">
+                                <div class="flight-title">Adolfo Suárez Madrid–Barajas <span class="flight-iata">MAD</span></div>
+                                <div class="badge status-unknown">ICAO: LEMD</div>
+                            </div>
+                            <div class="result-grid">
+                                <div>
+                                    <div class="label">Location</div>
+                                    <div class="airport">Madrid, Spain</div>
+                                    <div class="time"><strong>Coordinates:</strong> 40.4719, -3.5626</div>
+                                </div>
+                                <div>
+                                    <div class="label">Info</div>
+                                    <div class="time"><strong>Terminals:</strong> 4</div>
+                                    <div class="time"><strong>Timezone:</strong> Europe/Madrid</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="result-card airport-card">
+                    <div style="display:flex; gap:16px; align-items:stretch;">
+                        <div class="airport-image airport-image--fade-left" aria-hidden="false">
+                            <img src="https://www.aena.es/sites/Satellite?blobcol=urldata&blobkey=id&blobtable=MungoBlobs&blobwhere=1576865966410&ssbinary=true" alt="Barcelona–El Prat">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="result-header">
+                                <div class="flight-title">Barcelona–El Prat <span class="flight-iata">BCN</span></div>
+                                <div class="badge status-unknown">ICAO: LEBL</div>
+                            </div>
+                            <div class="result-grid">
+                                <div>
+                                    <div class="label">Location</div>
+                                    <div class="airport">Barcelona, Spain</div>
+                                    <div class="time"><strong>Coordinates:</strong> 41.2974, 2.0833</div>
+                                </div>
+                                <div>
+                                    <div class="label">Info</div>
+                                    <div class="time"><strong>Terminals:</strong> 2</div>
+                                    <div class="time"><strong>Timezone:</strong> Europe/Madrid</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+               
+                <div class="result-card airport-card">
+                    <div style="display:flex; gap:16px; align-items:stretch;">
+                        <div class="airport-image airport-image--fade-left" aria-hidden="false">
+                            <img src="https://www.andalucia.com/sites/default/files/styles/extra_large_880w_/public/malaga-airport-800px-opt.jpg?itok=CotA74Jj" alt="Málaga–Costa del Sol">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="result-header">
+                                <div class="flight-title">Málaga–Costa del Sol <span class="flight-iata">AGP</span></div>
+                                <div class="badge status-unknown">ICAO: LEMG</div>
+                            </div>
+                            <div class="result-grid">
+                                <div>
+                                    <div class="label">Location</div>
+                                    <div class="airport">Málaga, Spain</div>
+                                    <div class="time"><strong>Coordinates:</strong> 36.6749, -4.4991</div>
+                                </div>
+                                <div>
+                                    <div class="label">Info</div>
+                                    <div class="time"><strong>Terminals:</strong> 2</div>
+                                    <div class="time"><strong>Timezone:</strong> Europe/Madrid</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+               
+                <div class="result-card airport-card">
+                    <div style="display:flex; gap:16px; align-items:stretch;">
+                        <div class="airport-image airport-image--fade-left" aria-hidden="false">
+                            <img src="https://static0.simpleflyingimages.com/wordpress/wp-content/uploads/2023/09/shutterstock_1610136598-1.jpg" alt="Palma de Mallorca">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="result-header">
+                                <div class="flight-title">Palma de Mallorca <span class="flight-iata">PMI</span></div>
+                                <div class="badge status-unknown">ICAO: LEPA</div>
+                            </div>
+                            <div class="result-grid">
+                                <div>
+                                    <div class="label">Location</div>
+                                    <div class="airport">Palma, Balearic Islands</div>
+                                    <div class="time"><strong>Coordinates:</strong> 39.5517, 2.7386</div>
+                                </div>
+                                <div>
+                                    <div class="label">Info</div>
+                                    <div class="time"><strong>Terminals:</strong> 2</div>
+                                    <div class="time"><strong>Timezone:</strong> Europe/Madrid</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <div class="result-card airport-card">
+                    <div style="display:flex; gap:16px; align-items:stretch;">
+                        <div class="airport-image airport-image--fade-left" aria-hidden="false">
+                            <img src="https://s28477.pcdn.co/wp-content/uploads/2020/06/VLC_1.jpg" alt="Valencia–Manises">
+                        </div>
+                        <div style="flex:1;">
+                            <div class="result-header">
+                                <div class="flight-title">Valencia–Manises <span class="flight-iata">VLC</span></div>
+                                <div class="badge status-unknown">ICAO: LEVC</div>
+                            </div>
+                            <div class="result-grid">
+                                <div>
+                                    <div class="label">Location</div>
+                                    <div class="airport">Valencia, Spain</div>
+                                    <div class="time"><strong>Coordinates:</strong> 39.4898, -0.4811</div>
+                                </div>
+                                <div>
+                                    <div class="label">Info</div>
+                                    <div class="time"><strong>Terminals:</strong> 1</div>
+                                    <div class="time"><strong>Timezone:</strong> Europe/Madrid</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+    </script>
+<script src="transitions.js" defer></script>  
+</body>
+</html>

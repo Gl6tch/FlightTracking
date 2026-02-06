@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FlightTracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+      #page-transition { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(180deg,#ffffff,#f3f8ff); opacity: 1; transition: opacity 420ms cubic-bezier(.2,.9,.3,1); overflow: hidden; pointer-events: none; }
+      #page-transition.pt-hidden { opacity: 0; pointer-events: none; }
+
+      #page-transition .plane { position: absolute; top: 50%; left: 0; transform: translateY(-50%) translateX(calc(-100vw - 100%)) rotate(-2deg); width: clamp(224px, 32vw, 768px); height: auto; opacity: 1; will-change: transform; filter: drop-shadow(0 8px 18px rgba(11,28,57,0.12)); }
+
+      #page-transition[data-direction="reverse"] .plane { left: auto; right: 0; transform: translateY(-50%) translateX(calc(100vw + 100%)) rotate(2deg) scaleX(-1); }
+
+      #page-transition.pt-animate { pointer-events: auto; }
+
+      @keyframes pt-fly-forward { from { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(-2deg); } to { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(-2deg); } }
+      @keyframes pt-fly-back { from { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(2deg) scaleX(-1); } to { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(2deg) scaleX(-1); } }
+
+      #page-transition.pt-animate .plane { animation: pt-fly-forward 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+      #page-transition[data-direction="reverse"].pt-animate .plane { animation: pt-fly-back 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+
+      #page-transition.pt-entry.pt-animate .plane { animation-duration: 700ms !important; animation-timing-function: cubic-bezier(.2,.9,.3,1) !important; }
+
+      @media (prefers-reduced-motion: reduce) { 
+        #page-transition { transition: none; }
+        #page-transition.pt-animate .plane { animation: none; transform: translateY(-50%) translateX(calc(0)) rotate(0deg); }
+      }
+    </style>
+</head>
+<body>
+    <div id="page-transition"><img class="plane" src="https://pngimg.com/d/plane_PNG5232.png" alt="" aria-hidden="true"></div>
+
+<header class="navbar">
+    <div class="logo">✈️ <span>FlightTracker</span></div>
+    <nav class="nav-links">
+        <a class="nav-btn active" aria-current="page">Home</a>
+        <a class="nav-btn" href="tracking.html">Track Flight</a>
+        <a class="nav-btn" href="history.html">History</a>
+        <a class="nav-btn" href="airports.html">Airports</a>
+        <a class="nav-btn" href="contact.html">Contact Us</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Track Your Flight in<br>Real-Time</h1>
+        <p>
+            Get instant updates on flight status, departure times, arrival times,
+            and more. Stay informed with the most reliable flight tracking service.
+        </p>
+        <a class="cta-btn" href="tracking.html">Start Tracking →</a>
+    </div>
+    <div class="hero-image">
+        <img src="images/gate.jpg" alt="Airplane at gate">
+    </div>
+</section>
+
+<section class="stats">
+    <div class="stat">
+        <h2>10K+</h2>
+        <span>Daily Flights Tracked</span>
+    </div>
+    <div class="stat">
+        <h2>500+</h2>
+        <span>Airlines Covered</span>
+    </div>
+    <div class="stat">
+        <h2>1000+</h2>
+        <span>Airports Worldwide</span>
+    </div>
+</section>
+
+
+<script>
+const API_KEY = "f2346597710e144709c682a69a904d28";
+
+document.getElementById("searchBtn").addEventListener("click", () => {
+    const flightNumber = document.getElementById("flightInput").value.trim();
+    const resultsDiv = document.getElementById("results");
+
+    resultsDiv.innerHTML = "Loading...";
+
+    if (!flightNumber) {
+        resultsDiv.innerHTML = "Enter a flight number.";
+        return;
+    }
+
+    fetch(`https://api.aviationstack.com/v1/flights?access_key=${API_KEY}&flight_iata=${flightNumber}`)
+        .then(response => response.json())
+        .then(data => {
+            if (!data.data || data.data.length === 0) {
+                resultsDiv.innerHTML = "No flight found.";
+                return;
+            }
+
+            const flight = data.data[0];
+
+            resultsDiv.innerHTML = `
+                <h3>${flight.airline.name} ${flight.flight.iata}</h3>
+                <p><strong>Status:</strong> ${flight.flight_status}</p>
+                <p><strong>Departure:</strong> ${flight.departure.airport}</p>
+                <p><strong>Arrival:</strong> ${flight.arrival.airport}</p>
+                <p><strong>Scheduled:</strong> ${flight.departure.scheduled}</p>
+            `;
+        })
+        .catch(error => {
+            console.error(error);
+            resultsDiv.innerHTML = "API error. Try again.";
+        });
+});
+</script>
+<script src="transitions.js" defer></script> 
+</body>
+</html>

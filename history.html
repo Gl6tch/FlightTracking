@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>History - FlightTracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+      #page-transition { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(180deg,#ffffff,#f3f8ff); opacity: 1; transition: opacity 420ms cubic-bezier(.2,.9,.3,1); overflow: hidden; pointer-events: none; }
+      #page-transition.pt-hidden { opacity: 0; pointer-events: none; }
+
+      #page-transition .plane { position: absolute; top: 50%; left: 0; transform: translateY(-50%) translateX(calc(-100vw - 100%)) rotate(-2deg); width: clamp(224px, 32vw, 768px); height: auto; opacity: 1; will-change: transform; filter: drop-shadow(0 8px 18px rgba(11,28,57,0.12)); }
+
+      #page-transition[data-direction="reverse"] .plane { left: auto; right: 0; transform: translateY(-50%) translateX(calc(100vw + 100%)) rotate(2deg) scaleX(-1); }
+
+      #page-transition.pt-animate { pointer-events: auto; }
+
+      @keyframes pt-fly-forward { from { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(-2deg); } to { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(-2deg); } }
+      @keyframes pt-fly-back { from { transform: translateY(-50%) translateX(calc(100vw + 150%)) rotate(2deg) scaleX(-1); } to { transform: translateY(-50%) translateX(calc(-100vw - 150%)) rotate(2deg) scaleX(-1); } }
+
+      #page-transition.pt-animate .plane { animation: pt-fly-forward 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+      #page-transition[data-direction="reverse"].pt-animate .plane { animation: pt-fly-back 1890ms cubic-bezier(.2,.9,.3,1) forwards; }
+
+      #page-transition.pt-entry.pt-animate .plane { animation-duration: 700ms !important; animation-timing-function: cubic-bezier(.2,.9,.3,1) !important; }
+
+      @media (prefers-reduced-motion: reduce) { 
+        #page-transition { transition: none; }
+        #page-transition.pt-animate .plane { animation: none; transform: translateY(-50%) translateX(calc(0)) rotate(0deg); }
+      }
+    </style>
+</head>
+<body>
+    <div id="page-transition"><img class="plane" src="https://pngimg.com/d/plane_PNG5232.png" alt="" aria-hidden="true"></div>
+    <header class="navbar">
+        <div class="logo">✈️ <span>FlightTracker</span></div>
+        <nav class="nav-links">
+            <a class="nav-btn" href="index.html">Home</a>
+            <a class="nav-btn" href="tracking.html">Track Flight</a>
+            <a class="nav-btn active" aria-current="page">History</a>
+            <a class="nav-btn" href="airports.html">Airports</a>
+            <a class="nav-btn" href="contact.html">Contact Us</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="tracking-hero">
+            <div class="hero-content">
+                <h1>Your Tracking History</h1>
+                <p>Review your recently tracked flights. This page stores a list of past searches and from here you can revisit the details of those flights.</p>
+            </div>
+        </section>
+
+        <section class="content">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+                <p style="color:#5a6b8c; margin:0;">Below are your recent searches (saved locally in this browser).</p>
+                <div>
+                    <button id="clearHistoryBtn" class="track-btn" style="background:transparent; border:1px solid #e6eefc; color:#0b1c39; padding:8px 12px; border-radius:10px; font-weight:700;">Clear History</button>
+                </div>
+            </div>
+
+            <div id="historyList" class="history-list">
+            </div>
+        </section>
+
+    <script>
+    
+    function formatTime(ts) {
+        if (!ts || ts === '—') return '—';
+        try {
+            const d = new Date(ts);
+            if (isNaN(d)) return ts;
+            return d.toLocaleString();
+        } catch (e) {
+            return ts;
+        }
+    }
+
+    function statusClass(status) {
+        const s = (status || '').toLowerCase();
+        if (s.includes('active') || s.includes('live') || s.includes('en route') || s.includes('enroute')) return 'active';
+        if (s.includes('landed') || s.includes('arrived')) return 'arrived';
+        if (s.includes('cancel')) return 'cancel';
+        if (s.includes('delay') || s.includes('delayed')) return 'delayed';
+        return 'unknown';
+    }
+
+    function renderFlight(flight) {
+        const airline = (flight.airline && flight.airline.name) ? flight.airline.name : '—';
+        const flightIata = (flight.flight && (flight.flight.iata || flight.flight.number)) ? (flight.flight.iata || flight.flight.number) : '—';
+        const status = flight.flight_status || '—';
+        const departure = flight.departure?.airport || '—';
+        const departureScheduled = flight.departure?.scheduled || '—';
+        const departureActual = flight.departure?.actual || '—';
+        const arrival = flight.arrival?.airport || '—';
+        const arrivalScheduled = flight.arrival?.scheduled || '—';
+        const arrivalActual = flight.arrival?.actual || '—';
+
+        return `
+            <div class="results">
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="flight-title">
+                            <span class="airline">${airline}</span>
+                            <span class="flight-iata">${flightIata}</span>
+                        </div>
+                        <div class="badge status-${statusClass(status)}">${status}</div>
+                    </div>
+
+                    <div class="result-grid">
+                        <div>
+                            <div class="label">Departure</div>
+                            <div class="airport">${departure}</div>
+                            <div class="time"><strong>Scheduled:</strong> ${formatTime(departureScheduled)}</div>
+                            <div class="time"><strong>Actual:</strong> ${formatTime(departureActual)}</div>
+                        </div>
+                        <div>
+                            <div class="label">Arrival</div>
+                            <div class="airport">${arrival}</div>
+                            <div class="time"><strong>Scheduled:</strong> ${formatTime(arrivalScheduled)}</div>
+                            <div class="time"><strong>Actual:</strong> ${formatTime(arrivalActual)}</div>
+                        </div>
+                    </div>
+
+                    <div class="result-footer">
+                        <div class="meta"><strong>Terminal:</strong> ${flight.departure?.terminal || '—'}</div>
+                        <div class="meta"><strong>Gate:</strong> ${flight.departure?.gate || '—'}</div>
+                        <div class="meta"><strong>Aircraft:</strong> ${flight.flight?.iata_icao || flight.aircraft?.registration || '—'}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function loadHistory() {
+        const key = 'flightHistory';
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        const container = document.getElementById('historyList');
+        if (!arr || arr.length === 0) {
+            container.innerHTML = '<p style="color:#5a6b8c;">No history yet. Track a flight to see it appear here.</p>';
+            return;
+        }
+        container.innerHTML = arr.map(entry => renderFlight(entry.flight)).join('');
+    }
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        localStorage.removeItem('flightHistory');
+        loadHistory();
+    });
+
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'flightHistory') loadHistory();
+    });
+
+    window.addEventListener('DOMContentLoaded', loadHistory);
+    </script>
+    </main>
+</body>
+<script src="transitions.js" defer></script> 
+</html>
